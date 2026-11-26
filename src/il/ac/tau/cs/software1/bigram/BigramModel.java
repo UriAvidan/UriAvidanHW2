@@ -28,9 +28,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    ///////////////////////////////////////////////
+    /////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    ///////////////////////////////////////////////
+    /////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -80,9 +80,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    ///////////////////////////////////////////////
+    /////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    ///////////////////////////////////////////////
+    /////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -159,14 +159,16 @@ public class BigramModel {
     public void loadModel(String fileName) throws IOException { // Question 4
 
         String[] newVoc;
-        try (BufferedReader reader = Files.newBufferedReader(Path.of(fileName + VOC_FILE_SUFFIX),
-                StandardCharsets.ISO_8859_1)) {
+        try (BufferedReader reader = Files.newBufferedReader(Path.of(fileName + VOC_FILE_SUFFIX))) {
             String line = reader.readLine();
-            newVoc = new String[Integer.parseInt(line.split(",")[0].trim())];
+            newVoc = new String[Integer.parseInt(line.split(" ")[0].trim())];
             while ((line = reader.readLine()) != null) {
-                newVoc[Integer.parseInt(line.split(",")[0].trim())] = line.split(",")[1].trim();
+                if (line.isBlank())
+                    continue;
+                newVoc[Integer.parseInt(line.split(",", 2)[0].trim())] = line.split(",")[1].trim();
             }
         }
+
         int[][] newCount;
         try (BufferedReader reader = Files.newBufferedReader(Path.of(fileName + COUNTS_FILE_SUFFIX),
                 StandardCharsets.ISO_8859_1)) {
@@ -209,10 +211,10 @@ public class BigramModel {
         return true;
     }
 
-    ///////////////////////////////////////////////
+    /////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    ///////////////////////////////////////////////
+    /////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
