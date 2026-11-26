@@ -29,9 +29,9 @@ public class NaiveInventory implements Inventory {
 			}
 			this.CollArr = newArr;
 		}
+		this.CollArr[count] = collectible;
 		count++;
 
-		this.CollArr[count] = collectible;
 	}
 
 	@Override
