@@ -54,7 +54,7 @@ public class PacmanPlayer extends PacmanGameObject {
 			// but only if it is not too heavy to carry. See the assignment for the exact
 			// rules.
 
-			if (bonus.getWeight() + inventoryComponent.getInventory().getTotalWeight() > inventoryComponent
+			if (bonus.getWeight() + inventoryComponent.getInventory().getTotalWeight() <= inventoryComponent
 					.getMaxWeight()) {
 				bonus.getTransformComponent().position = inventoryComponent.getInventoryPosition();
 				inventoryComponent.getInventory().collect(bonus);
