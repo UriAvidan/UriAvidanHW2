@@ -1,6 +1,9 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -25,9 +28,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    /////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    /////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -77,9 +80,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    /////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    /////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -87,7 +90,7 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        try (Stream<String> lines = Files.lines(Path.of(fileName))) {
+        try (Stream<String> lines = Files.lines(Path.of(fileName), StandardCharsets.ISO_8859_1)) {
             return lines
                     .flatMap(line -> Arrays.stream(line.split("\\s+")))
                     .map(BigramModel::normalizeWord)
@@ -104,11 +107,27 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        try (Stream<String> lines = Files.lines(Path.of(fileName))) {
-            for (String line : lines) {
+        int[][] counter = new int[vocabulary.length][vocabulary.length];
+        try (BufferedReader reader = Files.newBufferedReader(Path.of(fileName), StandardCharsets.ISO_8859_1)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.isBlank()) {
+                    continue;
+                }
+                String[] tokens = line.trim().split("\\s+");
+                int prevIndex = ELEMENT_NOT_FOUND;
 
+                for (String token : tokens) {
+                    int currIndex = findIndex(vocabulary, normalizeWord(token));
+                    if (prevIndex != ELEMENT_NOT_FOUND && currIndex != ELEMENT_NOT_FOUND) {
+                        counter[prevIndex][currIndex]++;
+                    }
+                    prevIndex = currIndex;
+                }
             }
         }
+        return counter;
+
     }
 
     /*
@@ -117,14 +136,35 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+        try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(Path.of(fileName + VOC_FILE_SUFFIX)))) {
+            out.println(this.mVocabulary.length + ",words");
+            for (int i = 0; i < this.mVocabulary.length; i++) {
+                out.println(i + "," + this.mVocabulary[i]);
+            }
+        }
+        try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(Path.of(fileName + COUNTS_FILE_SUFFIX)))) {
+            for (int i = 0; i < this.mBigramCounts.length; i++) {
+                for (int j = 0; j < mBigramCounts[i].length; j++) {
+                    if (mBigramCounts[i][j] != 0) {
+                        out.println(i + "," + j + ":" + this.mBigramCounts[i][j]);
+                    }
+                }
+            }
+        }
     }
 
     /*
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        try (BufferedReader reader = Files.newBufferedReader(Path.of(fileName + VOC_FILE_SUFFIX),
+                StandardCharsets.ISO_8859_1)) {
+            String line = reader.readLine();
+            String[] newVoc = new String[Integer.parseInt(line.split(",")[0].trim())];
+            while ((line = reader.readLine()) != null) {
+                newVoc[Integer.parseInt(line.split(",")[0].trim())] = line.split(",")[1].trim();
+            }
+        }
     }
 
     /*
@@ -142,10 +182,10 @@ public class BigramModel {
         return false;
     }
 
-    /////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    /////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
